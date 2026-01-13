@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ascend.io | Performance-First UGC Infrastructure</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #DC2626; /* Red 600 */
+            --bg: #050505;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: #FFFFFF;
+            overflow-x: hidden;
+            letter-spacing: 0.01em;
+        }
+        
+        h1, h2, h4, .font-black {
+            letter-spacing: -0.01em;
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #FF4D4D 0%, #B91C1C 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .bg-gradient-red {
+            background: linear-gradient(135deg, #EF4444 0%, #991B1B 100%);
+        }
+
+        .bg-gradient-dark-red {
+            background: linear-gradient(180deg, rgba(220, 38, 38, 0.08) 0%, rgba(153, 27, 27, 0.02) 100%);
+        }
+
+        .glass-panel {
+            background: rgba(12, 12, 12, 0.6);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        .progress-container { height: 4px; background: rgba(255,255,255,0.05); }
+        .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #EF4444, #991B1B); transition: width 0.5s ease; }
+
+        .hide { display: none; }
+
+        /* SCROLL REVEAL STYLES */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform, opacity;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* FLOATING VEHICLE ENGINE */
+        .vehicle-stage {
+            height: 220px;
+            position: relative;
+            background: radial-gradient(circle at center, rgba(220, 38, 38, 0.15) 0%, transparent 75%);
+            margin-bottom: 2rem;
+            border-radius: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stage-glow {
+            position: absolute;
+            bottom: 20%;
+            width: 40%;
+            height: 20px;
+            background: linear-gradient(90deg, transparent, rgba(220, 38, 38, 0.4), transparent);
+            filter: blur(40px);
+            border-radius: 50%;
+        }
+
+        .vehicle-wrapper {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        @keyframes float-smooth {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .v-float { animation: float-smooth 4s infinite ease-in-out; }
+
+        .vehicle-slide {
+            position: absolute;
+            transition: all 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+            filter: drop-shadow(0 20px 30px rgba(0,0,0,0.8));
+        }
+
+        .v-low { font-size: 85px; }
+        .v-mid { font-size: 100px; }
+        .v-high { font-size: 110px; }
+
+        .v-enter { opacity: 0; transform: translateX(-120px) scale(0.8); filter: blur(15px); }
+        .v-active { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+        .v-exit { opacity: 0; transform: translateX(120px) scale(0.8); filter: blur(15px); }
+
+        /* Pixelation Logic */
+        .price-container {
+            position: relative;
+            display: inline-flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        #pixel-overlay {
+            position: absolute;
+            inset: -10px;
+            z-index: 20;
+            pointer-events: none;
+            backdrop-filter: contrast(120%) brightness(80%);
+            background-image: radial-gradient(rgba(220, 38, 38, 0.2) 1px, transparent 1px);
+            background-size: 4px 4px;
+            opacity: 0;
+            transition: opacity 0.25s ease-out;
+        }
+
+        #pixel-overlay.is-active {
+            opacity: 1;
+            backdrop-filter: blur(30px) contrast(150%);
+        }
+
+        /* Strict No-Italics Policy */
+        * { font-style: normal !important; }
+
+    </style>
+</head>
+<body class="antialiased font-normal">
+
+    <!-- Nav -->
+    <nav class="fixed w-full z-50 glass-panel border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-1 font-black tracking-tighter text-2xl">
+                ASCEND<span class="text-gradient">.IO</span>
+            </div>
+            <div class="hidden md:flex space-x-10 text-[11px] uppercase tracking-[0.3em] font-extrabold text-gray-400">
+                <a href="#engine" class="hover:text-white transition-colors">The Protocol</a>
+                <a href="#pricing" class="hover:text-white transition-colors">Tiers</a>
+            </div>
+            <button onclick="scrollToBooking()" class="bg-gradient-red text-white px-6 py-2.5 rounded-full text-xs font-black uppercase tracking-widest hover:scale-105 transition-all transform active:scale-95 shadow-lg shadow-red-900/20">
+                Secure Audit
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="hero" class="pt-48 pb-24 px-6 relative">
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-6xl h-[700px] bg-red-600/10 blur-[150px] rounded-full -z-10"></div>
+        <div class="max-w-4xl mx-auto text-center reveal active">
+            <h1 class="text-6xl md:text-8xl font-black tracking-tighter leading-[0.9] mb-8 uppercase">
+                UGC built for <span class="text-gradient">Inorganic Scale.</span>
+            </h1>
+            <p class="text-gray-600 text-[10px] md:text-[11px] mb-12 max-w-xl mx-auto font-black leading-relaxed tracking-[0.35em] uppercase opacity-60">
+                Performance-first infrastructure designed for high-velocity ad scaling. Engineering the creative assets that allow D2C brands to maximize paid-media ROAS.
+            </p>
+            <button onclick="scrollToBooking()" class="bg-gradient-red px-12 py-6 rounded-2xl text-xl font-black hover:scale-105 transition-all shadow-2xl shadow-red-600/30 active:scale-95 tracking-tight uppercase">
+                Book a Call
+            </button>
+        </div>
+    </section>
+
+    <!-- Assessment -->
+    <section id="assessment" class="py-24 px-6 hide">
+        <div class="max-w-3xl mx-auto glass-panel p-10 md:p-20 rounded-[4rem] border border-red-900/20 relative overflow-hidden reveal">
+            <div class="progress-container absolute top-0 left-0 w-full">
+                <div id="progressBar" class="progress-bar"></div>
+            </div>
+            <div id="step1" class="assessment-step">
+                <h2 class="text-4xl font-black mb-12 tracking-tight uppercase">Current Monthly Ad Inventory?</h2>
+                <div class="grid grid-cols-1 gap-4">
+                    <button onclick="nextStep(1)" class="p-8 rounded-3xl border border-white/5 bg-white/5 text-left hover:border-red-600/50 hover:bg-gradient-dark-red transition-all group">
+                        <span class="text-2xl font-black group-hover:text-red-500 transition-colors uppercase tracking-widest">₹5L – ₹15L</span>
+                    </button>
+                    <button onclick="nextStep(1)" class="p-8 rounded-3xl border border-white/5 bg-white/5 text-left hover:border-red-600/50 hover:bg-gradient-dark-red transition-all group">
+                        <span class="text-2xl font-black group-hover:text-red-500 transition-colors uppercase tracking-widest">₹15L – ₹50L</span>
+                    </button>
+                    <button onclick="nextStep(1)" class="p-8 rounded-3xl border border-white/5 bg-white/5 text-left hover:border-red-600/50 hover:bg-gradient-dark-red transition-all group">
+                        <span class="text-2xl font-black group-hover:text-red-500 transition-colors uppercase tracking-widest">₹50L+</span>
+                    </button>
+                </div>
+            </div>
+            <div id="results" class="hide text-center py-10">
+                <div class="inline-block p-4 rounded-full bg-red-600/10 mb-6">
+                    <i data-lucide="activity" class="text-red-500 w-10 h-10"></i>
+                </div>
+                <h2 class="text-5xl font-black mb-6 tracking-tighter uppercase text-gradient">System Leakage: 36%</h2>
+                <p class="text-gray-400 text-lg mb-10 font-medium tracking-wide">Creative fatigue is causing roughly ₹3.2L in monthly budget bleed.</p>
+                <button onclick="scrollToBooking()" class="bg-gradient-red text-white px-12 py-5 rounded-2xl font-black text-lg hover:scale-105 transition-all tracking-tight uppercase">Unlock Recovery Roadmap</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Engine Pointers -->
+    <section id="engine" class="py-32 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div class="velocity-node p-10 glass-panel rounded-[3rem] border border-red-900/20 bg-gradient-dark-red reveal">
+                    <div class="w-14 h-14 bg-red-600/10 rounded-2xl flex items-center justify-center mb-8 border border-red-500/20">
+                        <i data-lucide="video" class="text-red-500"></i>
+                    </div>
+                    <h4 class="text-2xl font-black mb-4 tracking-tight uppercase">Scalable Assets</h4>
+                    <p class="text-gray-500 leading-relaxed font-semibold text-sm tracking-wide">Battle-tested creative formats engineered specifically to sustain high-budget spend.</p>
+                </div>
+                <div class="velocity-node p-10 glass-panel rounded-[3rem] border border-red-900/20 bg-gradient-dark-red reveal">
+                    <div class="w-14 h-14 bg-red-600/10 rounded-2xl flex items-center justify-center mb-8 border border-red-500/20">
+                        <i data-lucide="flame" class="text-red-500"></i>
+                    </div>
+                    <h4 class="text-2xl font-black mb-4 tracking-tight uppercase">Hook Lab</h4>
+                    <p class="text-gray-500 leading-relaxed font-semibold text-sm tracking-wide">Scientific testing of visual triggers to maximize thumb-stop rates within 1 second.</p>
+                </div>
+                <div class="velocity-node p-10 glass-panel rounded-[3rem] border border-red-900/20 bg-gradient-dark-red reveal">
+                    <div class="w-14 h-14 bg-red-600/10 rounded-2xl flex items-center justify-center mb-8 border border-red-500/20">
+                        <i data-lucide="users" class="text-red-500"></i>
+                    </div>
+                    <h4 class="text-2xl font-black mb-4 tracking-tight uppercase">Social Proof</h4>
+                    <p class="text-gray-500 leading-relaxed font-semibold text-sm tracking-wide">High-converting social proof assets that look native to the feed.</p>
+                </div>
+                <div class="velocity-node p-10 glass-panel rounded-[3rem] border border-red-900/20 bg-gradient-dark-red reveal">
+                    <div class="w-14 h-14 bg-red-600/10 rounded-2xl flex items-center justify-center mb-8 border border-red-500/20">
+                        <i data-lucide="refresh-cw" class="text-red-500"></i>
+                    </div>
+                    <h4 class="text-2xl font-black mb-4 tracking-tight uppercase">Scale Loop</h4>
+                    <p class="text-gray-500 leading-relaxed font-semibold text-sm tracking-wide">Continuous rapid iteration where real-time ad data dictates next creative sprint.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="pricing" class="py-32 px-6 bg-[#030303]">
+        <div class="max-w-5xl mx-auto text-center">
+            <h2 class="text-5xl font-black mb-12 tracking-tighter uppercase reveal">Scaling Velocity</h2>
+            
+            <div class="inline-flex glass-panel p-2 rounded-full border border-white/5 mb-16 shadow-2xl reveal">
+                <button onclick="updatePrice('low')" id="btn-low" class="px-10 py-3 rounded-full text-[10px] font-black tracking-[0.3em] transition-all bg-gradient-red text-white uppercase">Starter</button>
+                <button onclick="updatePrice('mid')" id="btn-mid" class="px-10 py-3 rounded-full text-[10px] font-black tracking-[0.3em] transition-all text-gray-500 uppercase">Scale</button>
+                <button onclick="updatePrice('high')" id="btn-high" class="px-10 py-3 rounded-full text-[10px] font-black tracking-[0.3em] transition-all text-gray-500 uppercase">Hyperscale</button>
+            </div>
+
+            <div class="glass-panel p-12 md:p-20 rounded-[5rem] border border-red-900/20 relative shadow-[0_0_100px_-20px_rgba(220,38,38,0.1)] bg-gradient-dark-red reveal">
+                
+                <div class="vehicle-stage" id="stage">
+                    <div class="stage-glow"></div>
+                    <div class="vehicle-wrapper" id="vehicle-wrapper">
+                        <div id="v-low" class="vehicle-slide v-float v-active v-low">🚲</div>
+                        <div id="v-mid" class="vehicle-slide v-float v-enter v-mid">🏎️</div>
+                        <div id="v-high" class="vehicle-slide v-float v-enter v-high">🚀</div>
+                    </div>
+                </div>
+
+                <div id="p-label" class="text-xs font-black uppercase tracking-[0.5em] text-red-500 mb-4">Starter Framework</div>
+                
+                <div class="mb-10 price-container">
+                    <div id="pixel-overlay"></div>
+                    <div id="p-value" class="text-8xl font-black tracking-tighter text-gradient">₹50,000</div>
+                    <span class="text-xl text-gray-600 font-bold uppercase">/mo</span>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-10 text-left border-t border-white/5 pt-12">
+                    <div class="space-y-5 text-sm font-black text-gray-400 uppercase tracking-widest">
+                        <div class="flex items-center gap-4"><i data-lucide="check" class="w-5 h-5 text-red-500"></i> <span id="p-feat1">5 Performance Assets</span></div>
+                        <div class="flex items-center gap-4"><i data-lucide="check" class="w-5 h-5 text-red-500"></i> <span id="p-feat2">15 Strategic Hooks</span></div>
+                    </div>
+                    <div class="space-y-5 text-sm font-black text-gray-400 uppercase tracking-widest">
+                        <div class="flex items-center gap-4"><i data-lucide="check" class="w-5 h-5 text-red-500"></i> Performance Strategy Lead</div>
+                        <div class="flex items-center gap-4"><i data-lucide="check" class="w-5 h-5 text-red-500"></i> Perpetual Usage Rights</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Booking -->
+    <section id="booking" class="py-48 px-6 text-center">
+        <div class="max-w-5xl mx-auto py-24 rounded-[4rem] bg-gradient-to-b from-red-600/15 via-red-900/5 to-transparent reveal">
+            <h2 class="text-6xl md:text-8xl font-black mb-12 tracking-tighter uppercase leading-none">Initialize <br/>ascent.</h2>
+            <button class="bg-gradient-red text-white px-16 py-8 rounded-3xl text-3xl font-black shadow-2xl hover:scale-105 transition-all transform active:scale-95 tracking-tight border border-white/10">
+                Book Scale Audit
+            </button>
+            <p class="mt-8 text-gray-500 font-bold tracking-[0.3em] text-xs uppercase">Limited capacity: 3 client openings remaining</p>
+        </div>
+    </section>
+
+    <footer class="py-16 border-t border-white/5 text-center text-[10px] text-gray-600 font-black tracking-[0.5em] uppercase reveal">
+        © 2024 ASCEND.IO • CREATIVE THAT DRIVES REVENUE
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
+        }, { threshold: 0.15 });
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        function startAssessment() {
+            document.getElementById('hero').classList.add('hide');
+            document.getElementById('assessment').classList.remove('hide');
+            document.getElementById('progressBar').style.width = '50%';
+            setTimeout(() => document.querySelector('#assessment .reveal').classList.add('active'), 50);
+        }
+
+        function nextStep() {
+            document.getElementById('step1').classList.add('hide');
+            document.getElementById('results').classList.remove('hide');
+            document.getElementById('progressBar').style.width = '100%';
+        }
+
+        const pricingData = {
+            low: { label: 'Starter Framework', price: 50000, f1: '5 Performance Assets', f2: '15 Strategic Hooks', vehicle: 'v-low' },
+            mid: { label: 'Growth Engine', price: 75000, f1: '12 Scalable Assets', f2: '40 Strategic Hooks', vehicle: 'v-mid' },
+            high: { label: 'Hyperscale', price: 100000, f1: '25+ Elite Assets', f2: 'Continuous Hook Testing', vehicle: 'v-high' }
+        };
+
+        let pixelTimeout;
+        let rollInterval;
+
+        function updatePrice(tier) {
+            const data = pricingData[tier];
+            const priceEl = document.getElementById('p-value');
+            const pixelOverlay = document.getElementById('pixel-overlay');
+            
+            if (pixelTimeout) clearTimeout(pixelTimeout);
+            if (rollInterval) clearInterval(rollInterval);
+
+            // 1. Activate Pixelation
+            pixelOverlay.classList.add('is-active');
+            
+            // Metadata update
+            document.getElementById('p-label').innerText = data.label;
+            document.getElementById('p-feat1').innerText = data.f1;
+            document.getElementById('p-feat2').innerText = data.f2;
+
+            // 2. Faster pixel clearance (0.7s)
+            pixelTimeout = setTimeout(() => {
+                pixelOverlay.classList.remove('is-active');
+
+                // 3. Gambit Digit Roll (Fast Up & Down oscillation)
+                let rollCount = 0;
+                const maxRolls = 35; // More rolls for gambling feel
+                
+                rollInterval = setInterval(() => {
+                    // Alternate between very high and very low to simulate "up and down" gambit
+                    const isEven = rollCount % 2 === 0;
+                    const min = isEven ? 120000 : 20000;
+                    const max = isEven ? 180000 : 40000;
+                    
+                    const randomVal = Math.floor(Math.random() * (max - min) + min);
+                    priceEl.innerText = '₹' + randomVal.toLocaleString();
+                    
+                    rollCount++;
+                    if (rollCount >= maxRolls) {
+                        clearInterval(rollInterval);
+                        priceEl.innerText = '₹' + data.price.toLocaleString();
+                    }
+                }, 30); // Very fast (33fps)
+            }, 700);
+
+            // Vehicle logic
+            const vehicles = ['v-low', 'v-mid', 'v-high'];
+            vehicles.forEach(v => {
+                const el = document.getElementById(v);
+                el.classList.remove('v-active', 'v-enter', 'v-exit');
+                if (v === data.vehicle) el.classList.add('v-active');
+                else if (vehicles.indexOf(v) < vehicles.indexOf(data.vehicle)) el.classList.add('v-exit');
+                else el.classList.add('v-enter');
+            });
+
+            // Tabs UI
+            document.querySelectorAll('.inline-flex button').forEach(b => {
+                b.classList.remove('bg-gradient-red', 'text-white');
+                b.classList.add('text-gray-500');
+            });
+            const activeBtn = document.getElementById('btn-' + tier);
+            activeBtn.classList.add('bg-gradient-red', 'text-white');
+            activeBtn.classList.remove('text-gray-500');
+        }
+
+        function scrollToBooking() { document.getElementById('booking').scrollIntoView({ behavior: 'smooth' }); }
+    </script>
+</body>
+</html>
